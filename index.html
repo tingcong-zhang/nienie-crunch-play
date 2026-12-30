@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>捏捏治愈屋 · 莓果奶霜球</title><meta name="theme-color" content="#ffefd1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{background:#ffefd1;overflow:hidden}canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:pointer;-webkit-touch-callout:none}</style></head><body><div id="loading" style="position:fixed;top:43%;width:100%;text-align:center;font:700 24px sans-serif;color:#226855;pointer-events:none">捏捏治愈屋<br><span style="font:15px sans-serif;color:#714b33">正在装盘，请稍等…</span></div><noscript><div style="padding:16vw 8vw;color:#573725;font:18px/1.8 sans-serif">捏捏治愈屋<br>当前预览窗口不能运行游戏。请先保存这个文件，用支持本地网页的浏览器打开。只想看效果，可以直接播放随附的 MP4 视频。</div></noscript><canvas aria-label="捏捏治愈屋，点按或拖动玩具"></canvas><script>// 捏捏治愈屋 · local audio, single-player
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>捏捏治愈屋 · 脆皮翻开版</title><meta name="theme-color" content="#ffefd1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{background:#ffefd1;overflow:hidden}canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:pointer;-webkit-touch-callout:none}</style></head><body><div id="loading" style="position:fixed;top:43%;width:100%;text-align:center;font:700 24px sans-serif;color:#226855;pointer-events:none">捏捏治愈屋<br><span style="font:15px sans-serif;color:#714b33">正在装盘，请稍等…</span></div><noscript><div style="padding:16vw 8vw;color:#573725;font:18px/1.8 sans-serif">捏捏治愈屋<br>当前预览窗口不能运行游戏。请先保存这个文件，用支持本地网页的浏览器打开。只想看效果，可以直接播放随附的 MP4 视频。</div></noscript><canvas aria-label="捏捏治愈屋，点按或拖动玩具"></canvas><script>// 捏捏治愈屋 · local audio, single-player
 (function(){
 'use strict';
 const native=typeof tt!=='undefined' && typeof tt.createCanvas==='function';
@@ -216,7 +216,7 @@ function fracture(x,y,size,deep=false){
  return fresh;
 }
 function lift(a){
- const angle=Math.atan2(a.oy,a.ox)+(random()-.5)*.8,speed=32+random()*52;
+ const angle=Math.atan2(a.oy,a.ox)+(a.r-.5)*.63,speed=32+random()*52;
  let near=beads[0],d=Infinity;
  for(const b of beads){const q=(b.u-a.x)**2+(b.v-a.y)**2;if(q<d){near=b;d=q}}
  const shard={x:a.x+near.x-near.u,y:a.y+near.y-near.v,sx:a.x,sy:a.y,r:65,z:0,vx:cos(angle)*speed,vy:sin(angle)*speed,vz:94+random()*44,
@@ -280,7 +280,7 @@ function splitNearby(dt){
    a.wait-=dt;
    if(a.wait<=0){
     a.wait=Infinity;
-    const pieces=cutFlake(a);
+    dirty=true;const pieces=cutFlake(a);
     if(pieces){result.push(...pieces);continue}
    }
   }
@@ -318,67 +318,67 @@ function localUV(x,y){
  for(const a of beads){let m=(x-a.x)**2+(y-a.y)**2;if(m<d){d=m;b=a}}
  return [clamp(x+b.u-b.x,1,W-2),clamp(y+b.v-b.y,1,W-2)]
 }
+// Pressure is a bounded displacement from the original skin. Each finger
+// stamps a side dent, leaving the rest of the silhouette anchored.
 function dent(x,y,strength){
- presses.push({x,y,r:40+strength*13,depth:strength});
- if(presses.length>18)presses.shift();
- for(const b of beads){
-  const dx=b.x-x,dy=b.y-y,w=exp(-(dx*dx+dy*dy)/3200);
-  b.x+=dx*.085*w*strength;b.y+=dy*.085*w*strength;
-  b.damage=min(1,b.damage+strength*.27*w);
+ let a=presses.find(o=>(o.x-x)**2+(o.y-y)**2<27*27);
+ if(!a){
+  a={x,y,r:47,depth:0};presses.push(a);
+  if(presses.length>18)presses.shift()
  }
- dirty=true;
+ a.depth=min(1.16,a.depth+strength);
+ dirty=true;return a
+}
+function loadThumb(f,p){
+ if(p<=f.force)return;
+ f.force=p;
+ const sx=f.sx,sy=f.sy,d=hypot(sx-half,sy-half);
+ const ux=d>14?(sx-half)/d:0,uy=d>14?(sy-half)/d:1;
+ const side=clamp((d-29)/91);
+ const power=p*(bag?.88:1);
+ for(const a of beads){
+  const x=a.u-sx,y=a.v-sy,along=x*ux+y*uy,cross=y*ux-x*uy;
+  const contact=exp(-cross*cross/7100-along*along/14600);
+  const offset=-side*power*63*contact;
+  const spread=power*cross*.49*exp(-cross*cross/18200-along*along/17300);
+  const dx=ux*offset-uy*spread,dy=uy*offset+ux*spread;
+  const ox=a.x-a.u,oy=a.y-a.v;
+  // Applying the same pressure twice cannot shrink the object.
+  const dw=dx*dx+dy*dy;
+  if(dw>ox*ox+oy*oy){
+   const r=max(1,sqrt(dw)/54);
+   a.x=clamp(a.u+dx/r,24,456);a.y=clamp(a.v+dy/r,24,456)
+  }
+  a.damage=max(a.damage,power*contact*.61)
+ }
+ f.print.depth=max(f.print.depth,p*1.1);
+ f.print.x=sx-ux*side*power*42;f.print.y=sy-uy*side*power*42;
+ dirty=true
 }
 function dragMass(f,x,y){
- const dx=x-f.lx,dy=y-f.ly,dist=hypot(dx,dy);
- if(dist<.32)return;f.dist+=dist;
- const n=Math.ceil(dist/9),tx=dx/n,ty=dy/n;
- for(let s=1;s<=n;s++){
-  const qx=f.lx+tx*s,qy=f.ly+ty*s;
-  const d=dist/n;
-  travel+=d;
-  const friction=bag?.83:.95;
-  for(const a of beads){
-   let ax=a.x-qx,ay=a.y-qy,r2=ax*ax+ay*ay;
-   const contact=exp(-r2/12900),w=friction*contact;
-   // Fold the trailing edge in, keeping the other side anchored to the table.
-   const gather=.00135*d*(.25+contact);
-   a.x+=tx*w-ax*gather;a.y+=ty*w-ay*gather;
-   a.damage=clamp(a.damage+d*contact*.0065);
-  }
-  for(const a of [...presses,...drops,...crumbs]){
-   const ax=a.x-qx,ay=a.y-qy,weight=exp(-(ax*ax+ay*ay)/11800);
-   a.x+=tx*weight-ax*.002*d*(weight+.24);a.y+=ty*weight-ay*.002*d*(weight+.24);
-   if(a.depth)a.depth*=exp(-.004*d*weight);
-   if(a.poly){
-    if(a.tile&&a.anchor)a.peak=clamp(a.peak+weight*(tx*sin(a.axis)-ty*cos(a.axis))*.009,.16,1.47);
-    a.rot+=.0085*weight*(tx+ty);a.buried=min(.96,(a.buried||0)+(weight+.02)*d*(a.level>.5?.0024:.0009));
-    a.x-=ax*.0012*d;a.y-=ay*.0012*d
-   }
-  }
+ const dist=hypot(x-f.lx,y-f.ly);
+ if(dist<.32)return;
+ f.dist+=dist;travel+=dist;
+ const away=hypot(x-half,y-half)-hypot(f.sx-half,f.sy-half);
+ loadThumb(f,clamp(.32-away/99+f.dist*.002));
+ if(f.stage===1&&f.dist>28){loosen(f);f.print.stage=2}
+ // A sweep peels adjacent plates, never transports the whole soft core.
+ if(hypot(x-f.prevX,y-f.prevY)>28){
+  const [u,v]=localUV(x,y);
+  const fresh=fracture(u,v,95,f.stage>1);
+  if(fresh>0){rise(x,y,49,27);effects.play('snap')}
+  else effects.play('scrape');
+  if(f.dist>100&&fingers.length===1)crushAt(x,y,49,travel>400?2:1);
+  f.prevX=x;f.prevY=y;
+ }
+ for(const a of crumbs){
+  if(!a.anchor)continue;
+  const q=exp(-((x-a.x)**2+(y-a.y)**2)/5600);
+  a.peak=min(1.32,a.peak+q*dist*.0018)
  }
  f.lx=x;f.ly=y;dirty=true;
 }
-function settle(){
- // Finite-range collisions only while kneading. No force restores the old silhouette.
- const bins=new Map(),near=10.85;
- for(const a of beads){
-  const x=floor(a.x/14),y=floor(a.y/14),id=y*80+x;
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
-   const list=bins.get(id+i+80*j);if(!list)continue;
-   for(const b of list){
-    const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
-    if(d2>near*near)continue;
-    const d=sqrt(d2+.0001),force=(near-d)*.47/d;
-    a.x+=dx*force;a.y+=dy*force;b.x-=dx*force;b.y-=dy*force;
-   }
-  }
-  if(!bins.has(id))bins.set(id,[]);
-  bins.get(id).push(a);
-  let ax=a.x-half,ay=a.y-half;
-  const r=hypot(ax,ay);
-  if(r>197){a.x=half+ax*197/r;a.y=half+ay*197/r}
- }
-}
+
 function filling(x,y){
  // A single small seam, with a short tapered end. No accumulation or splatter.
  drops=[{x,y,age:0}];dirty=true;
@@ -394,7 +394,7 @@ function accumulate(a,r,fn){
  }
 }
 function surface(){
- density.fill(0);mx.fill(0);my.fill(0);torn.fill(0);pits.fill(0);stain.fill(0);ripple.fill(0);
+ dome.fill(0);density.fill(0);mx.fill(0);my.fill(0);torn.fill(0);pits.fill(0);stain.fill(0);ripple.fill(0);
  for(const a of beads)accumulate(a,49,(k,t)=>{
   const p=t*t*t;ripple[k]+=p*(a.grain-.5);
   density[k]+=p;mx[k]+=p*(a.u-a.x);my[k]+=p*(a.v-a.y);torn[k]+=a.damage*p;
@@ -405,8 +405,10 @@ function surface(){
  for(const f of folds){
   const strength=1-exp(-11*f.age);
   accumulate({x:f.a.x+f.ox,y:f.a.y+f.oy},f.r,(k,t)=>{
-   pits[k]+=f.h*t*t*strength;
-   torn[k]+=density[k]*strength*clamp(t*2.1)*.80;
+   const b=f.h*strength*Math.pow(t,.82)*(1+.074*sin(.075*(k%G)*step+.045*floor(k/G)*step)+.08*cos(.05*(k%G)*step-.031*floor(k/G)*step));
+   const old=dome[k];
+   dome[k]=max(b,old)+max(0,1-abs(b-old)/14)**2*min(4,b*.20,old*.20);
+   torn[k]+=density[k]*strength*t*t*.43;
   })
  }
  for(const a of drops){
@@ -424,7 +426,7 @@ function surface(){
   ripple[k]*=w;
   const wave=sin(.044*x+.021*y+1.8*sin(.032*y+.015*x)+ripple[k]*11);
   const fold=4.9*wave-7*exp(-wave*wave*6)+4.5*cos(.045*x-.077*y+1.9*sin(x*.05))+ripple[k]*46;
-  mz[k]=36*Math.log1p(den*.76)+dip*.94+fold*torn[k]+6*min(1,stain[k]);
+  mz[k]=36*Math.log1p(den*.76)+dip*.90+fold*torn[k]*.47+dome[k]+6*min(1,stain[k]);
  }
  for(let k=G+1;k<G*G-G-1;k++){
   const x=k%G*step,y=floor(k/G)*step;
@@ -435,27 +437,158 @@ function surface(){
   spec[k]=h*h;
  }
 }
+// Triangulate a real shell section in its own tangent frame. The hinge edge
+// stays embedded while the free edge curls through an arc, exposing its back.
+const depthMap=field(L),creamDepth=field(L),cover=new Uint8Array(L);
+function peelMesh(a){
+ const dir=a.axis,ux=cos(dir),uy=sin(dir),tilt=a.tilt*(bag?.78:1);
+ const poly=a.poly,n=poly.length;
+ let hi=-1e4,lo=1e4,cx=0,cy=0;
+ for(const [x,y] of poly){
+  hi=max(hi,x*ux+y*uy);lo=min(lo,x*ux+y*uy);cx+=x/n;cy+=y/n
+ }
+ const span=max(6,hi-lo),curvature=(tilt*1.26+.02)/span;
+ const small=a.level>0;
+ const base=52-26*(a.buried||0)-a.level*5;
+ const wriggle=sin(a.sx*33+a.sy);
+ function point(x,y,rim){
+  const t=hi-x*ux-y*uy,v=y*ux-x*uy;
+  const twist=.003*v*wriggle,theta=t*curvature+twist;
+  const k=.76+.24*cos(tilt);
+  const arc=hi-(sin(theta)-sin(twist))/curvature;
+  const h=(cos(twist)-cos(theta))/curvature;
+  const side=clamp(v*.009,-.75,.75);
+  const bulge=.0045*v*v;
+  const z=base+h*.96-bulge+6*sin(theta);
+  const high=a.sy<120&&a.level===0;
+  const tip=high?h*clamp((128-a.sy)/40):0;
+  let X=a.x+(ux*arc-uy*v)*k+.22*tip;
+  let Y=a.y+(uy*arc+ux*v)*k-h*.21-.52*tip;
+  if(high){
+   const q=clamp(tilt),tipHeight=clamp((40-y)/102);
+   X=a.x+x*(.87-q*.18)+q*(24*tipHeight*tipHeight+9*sin(.04*y));
+   Y=a.y+14+y*.76-q*16*tipHeight;
+  }else{
+   const x0=X-half,y0=Y-half,dist=sqrt(x0*x0+y0*y0);
+   const cap=min(218,max(168,hypot(a.x-half,a.y-half)+34));
+   if(dist>cap){
+    const k=(cap+(dist-cap)*.25)/dist;
+    X=half+x0*k;Y=half+y0*k
+   }
+  }
+  const nx=ux*sin(theta)-uy*side+(X-half)*.002;
+  const ny=uy*sin(theta)+ux*side+(Y-half)*.002;
+  const nz=cos(theta),norm=1/sqrt(nx*nx+ny*ny+nz*nz+.001);
+  const s=nz>=0?norm:-norm;
+  const lx=nx*s,ly=ny*s,lz=nz*s;
+  const diff=clamp(.72*lz-.52*lx-.46*ly);
+  const glint=1/(1+65*(lx+.3)**2+190*(ly+.37)**2);
+  const bounce=1/(1+60*(lx-.58)**2+125*(ly+.25)**2);
+  const studio=.76/(1+((theta-.48+v*.0025)*17)**2+((v+10)*.038)**2);
+  const gloss=glint*159+bounce*90+42*(1-lz)**3+studio*150;
+  const shade=.29+.66*diff+.13*lz+.08*sin(theta*3.45);
+  const p=(clamp(Math.round(a.sx+x),0,W-1)+W*clamp(Math.round(a.sy+y),0,W-1))*4;
+  let red,green,blue;
+  if(idx===8){
+   const light=clamp((.18-nz)*3.9);
+   red=231;green=13+light*80;blue=109+light*54;
+  }else{
+   const col=coreColors[idx],w=px[p+3]>.1?.85:.12;
+   red=mix(col[0],px[p],w);green=mix(col[1],px[p+1],w);blue=mix(col[2],px[p+2],w)
+  }
+  const lightLevel=idx===8?shade:.51+shade*.48,shine=idx===8?gloss:gloss*.51;
+  return {x:X,y:Y,z,r:red*lightLevel+shine+12,g:green*lightLevel+shine+8,b:blue*lightLevel+shine+7,rim}
+ }
+ const edge=[];
+ const stepSize=small?6:5;
+ for(let i=0;i<n;i++){
+  const [x,y]=poly[i],[X,Y]=poly[(i+1)%n];
+  const dx=X-x,dy=Y-y,cuts=max(1,Math.ceil(hypot(dx,dy)/stepSize));
+  for(let j=0;j<cuts;j++){
+   const f=j/cuts;
+   const bow=(.043*sin(i*7+a.sx)+.025*cos(10*f+i))*sin(PI*f);
+   edge.push([x+f*dx+dy*bow,y+f*dy-dx*bow])
+  }
+ }
+ const center=point(cx,cy,0);
+ let prev=edge.map(()=>center);
+ const m=edge.length,rings=max(3,Math.ceil(a.r/stepSize));
+ for(let j=1;j<=rings;j++){
+  const row=[],q=j/rings;
+  for(let i=0;i<m;i++){
+   const [x,y]=edge[i];
+   row.push(point(mix(cx,x,q),mix(cy,y,q),j===rings?1:0))
+  }
+  for(let i=0;i<m;i++){
+   const h=(i+1)%m;
+   face(prev[i],row[i],row[h]);if(j>1)face(prev[i],row[h],prev[h])
+  }
+  prev=row
+ }
+ // The exposed edge has a thin inner layer of milk glaze.
+ const inner=prev.map(p=>({...p,x:p.x+.85,y:p.y+3.45,z:p.z-1.9,r:252,g:220,b:190,rim:0}));
+ for(let i=0;i<m;i++){
+  const h=(i+1)%m;
+  face(prev[i],inner[i],inner[h]);face(prev[i],inner[h],prev[h])
+ }
+}
+function face(a,b,c){
+ const dx=b.x-a.x,dy=b.y-a.y,ex=c.x-a.x,ey=c.y-a.y,det=dx*ey-ex*dy;
+ if(abs(det)<.0001)return;
+ const start=max(0,Math.ceil(min(a.x,b.x,c.x))),end=min(W-1,floor(max(a.x,b.x,c.x)));
+ const y0=max(0,Math.ceil(min(a.y,b.y,c.y))),y1=min(W-1,floor(max(a.y,b.y,c.y)));
+ const du=ey/det,dv=-dy/det;
+ for(let y=y0;y<=y1;y++){
+  let u=(start-a.x)*du-(y-a.y)*ex/det,v=(start-a.x)*dv+(y-a.y)*dx/det;
+  for(let x=start,k=y*W+x;x<=end;x++,k++,u+=du,v+=dv){
+   const t=1-u-v;if(u<-.0001||v<-.0001||t<-.0001)continue;
+   const z=t*a.z+u*b.z+v*c.z;
+   if(z<depthMap[k])continue;
+   depthMap[k]=z;cover[k]=1;
+   const i=k*4,rim=clamp(((a.rim*t+b.rim*u+c.rim*v)-.68)*3.1)*86;
+   buf[i]=t*a.r+u*b.r+v*c.r+rim;
+   buf[i+1]=t*a.g+u*b.g+v*c.g+rim;
+   buf[i+2]=t*a.b+u*b.b+v*c.b+rim;
+   buf[i+3]=255
+  }
+ }
+}
+function drawShell(){
+ depthMap.set(creamDepth);cover.fill(0);
+ for(const a of crumbs)if(a.tile)peelMesh(a);
+ // Soft occlusion just underneath overhanging edges.
+ for(let y=11,k=W*11;y<W;y++)for(let x=0;x<W;x++,k++){
+  if(cover[k]||!buf[k*4+3]||x<7)continue;
+  const occlusion=cover[k-W*3-1]*.11+cover[k-W*6-3]*.075+cover[k-W*10-5]*.045;
+  if(occlusion){
+   buf[4*k]*=1-occlusion*.62;buf[4*k+1]*=1-occlusion;buf[4*k+2]*=1-occlusion*1.23
+  }
+ }
+}
+
 function renderBody(){
  if(!dirty)return;
  dirty=false;surface();
- const cream=coreColors[idx],shell=clamp(travel/72),mushed=clamp(travel/520);
+ const cream=coreColors[idx],shell=clamp(travel/72+count*.29);creamDepth.fill(0);
  for(let y=0,k=0;y<W;y++){
   const j=floor(y/step),fy=y/step-j;
   for(let x=0;x<W;x++,k++){
    const i=floor(x/step),fx=x/step-i,n=j*G+i,A=(1-fx)*(1-fy),B=fx*(1-fy),C=(1-fx)*fy,E=fx*fy;
    const den=density[n]*A+density[n+1]*B+density[n+G]*C+density[n+G+1]*E,o=k*4;
-   if(den<.001){buf[o+3]=0;continue}
+   const lump=dome[n]*A+dome[n+1]*B+dome[n+G]*C+dome[n+G+1]*E;
+   if(den<.001&&lump<7){buf[o+3]=0;continue}
    const X=x+mx[n]*A+mx[n+1]*B+mx[n+G]*C+mx[n+G+1]*E;
    const Y=y+my[n]*A+my[n+1]*B+my[n+G]*C+my[n+G+1]*E;
    const u=clamp((X+.5)|0,0,W-1),v=clamp((Y+.5)|0,0,W-1),l=v*W+u,p=l*4;
    const cell=cells[group[l]],m=cell.m;
    const damage=torn[n]*A+torn[n+1]*B+torn[n+G]*C+torn[n+G+1]*E;
-   const alpha=mix(px[p+3],255*clamp((den-(3.25+.53*mushed))*.95),shell);
+   const alpha=max(255*clamp((lump-13)*.49),mix(px[p+3],255*clamp((den-2.97)*1.4),shell));
    if(alpha<2){buf[o+3]=0;continue}
    let r=px[p],g=px[p+1],b=px[p+2];
    let light=lights[n]*A+lights[n+1]*B+lights[n+G]*C+lights[n+G+1]*E;
    const gloss=spec[n]*A+spec[n+1]*B+spec[n+G]*C+spec[n+G+1]*E;
-   let blend=max(clamp((damage-.18)*1.28+mushed*.40),cell.loose?1:0,1-px[p+3]/255);
+   let blend=max(clamp((damage-.18)*1.28),clamp((lump-8)*.085),cell.loose?1:0,1-px[p+3]/255);
+   creamDepth[k]=36+lump*.53+min(0,pits[n])*.53+min(0,den-4)*3;
    const grain=chips[k]*7;
    if(m>.015&&!cell.loose){
     const dist=edge[l]-.17-m*m*1.72,amount=clamp(m*4)*(1-blend);
@@ -465,13 +598,17 @@ function renderBody(){
     r*=1-gap*.38;g*=1-gap*.48;b*=1-gap*.55;
    }
    const fade=clamp(.52*shell+blend+.58*damage+abs(pits[n])*.023);
-   const shade=mix(1,light,fade);
+   const shade=mix(1,light,fade)*(1-.16*blend*(1-clamp(lump/25)));
    const op=clamp((den-3.65)/2);
    const sheen=gloss*op*(blend*50+shell*17);
-   const tint=blend*clamp(.37+2.7*ripple[n]+.13*sin(X*.084+Y*.041));
+   const tint=blend*clamp(.32+1.7*ripple[n]+.16*sin(X*.084+Y*.041)+.28*clamp(lump/34));
    r=mix(r,cream[0]+grain,blend)*shade+sheen+blend*(1-shade)*83;
    g=mix(g,cream[1]+grain,blend)*shade+sheen+tint*21+blend*(1-shade)*23;
-   b=mix(b,cream[2]+grain,blend)*shade+sheen+tint*24;
+   b=mix(b,cream[2]+grain,blend)*shade+sheen+tint*28;
+   if(idx===8&&blend>.1){
+    const white=blend*clamp((lump-25)*.06)*clamp(.51+.59*sin(.028*x+.013*y+1.2*sin(.036*y)));
+    g+=white*11;b+=white*38
+   }
    if(toy.fill&&drops.length){
     const jam=stain[n]*A+stain[n+1]*B+stain[n+G]*C+stain[n+G+1]*E;
     if(jam>.18){
@@ -483,7 +620,7 @@ function renderBody(){
    buf[o]=r;buf[o+1]=g;buf[o+2]=b;buf[o+3]=alpha;
   }
  }
- mc.putImageData(out,0,0);
+ if(crumbs.length)drawShell();mc.putImageData(out,0,0);
  shadow.clearRect(0,0,W,W);shadow.drawImage(map,0,0);
  shadow.globalCompositeOperation='source-in';shadow.fillStyle='#793714';shadow.fillRect(0,0,W,W);shadow.globalCompositeOperation='source-over';
 }
@@ -491,89 +628,97 @@ function renderBody(){
 let lastStage=0;
 // Pressure builds while stationary, or from distance squeezed. The yield point
 // fractures the crust. Leaving the contact stops the force, not the deformation.
-let strands=[],folds=[];
+let strands=[],folds=[];const dome=field(G*G);
 function anchorAt(x,y){
  let d=1e9,found;
  for(const a of beads){let s=(a.x-x)**2+(a.y-y)**2;if(s<d){d=s;found=a}}
  return found;
 }
 function rise(x,y,r,h){
- const a=anchorAt(x,y),ox=clamp(x-a.x,-16,16),oy=clamp(y-a.y,-16,16);
+ const a=anchorAt(x,y),ox=clamp(x-a.x,-24,24),oy=clamp(y-a.y,-24,24);
+ const near=folds.find(q=>hypot(q.a.x+q.ox-x,q.a.y+q.oy-y)<24);
+ if(near){near.r=max(r,near.r);near.h=max(h,near.h);dirty=true;return}
  folds.push({a,ox,oy,r,h,age:0});
  if(folds.length>19)folds.shift();
  dirty=true;
 }
 function burst(f,deep){
  const [u,v]=localUV(f.x,f.y);
- const radius=deep?164:120;
- fracture(u,v,radius,deep);
- const turn=Math.atan2(f.y-half,f.x-half)+PI;
- const n=deep?5:2;
- for(let i=0;i<n;i++){
-  const ang=turn+i*T/n+random()*.42;
-  const d=deep?43+random()*23:36;
-  rise(f.x+cos(ang)*d,f.y+sin(ang)*d,deep?48+random()*27:40,deep?21+random()*18:14)
+ fracture(u,v,deep?139:96,deep);
+ const dir=Math.atan2(f.sy-half,f.sx-half),nx=cos(dir),ny=sin(dir);
+ const rad=hypot(f.sx-half,f.sy-half);
+ const base=deep?min(53,rad*.44):min(18,rad*.15);
+ const bx=f.sx-nx*base,by=f.sy-ny*base;
+ for(const j of [-1,1]){
+  const along=(deep?(j<0?64:46):42)*j;
+  rise(bx-ny*along,by+nx*along,deep?(j<0?62:51):39,deep?46:12)
+ }
+ if(deep){
+  rise(bx-nx*42,by-ny*42,67,44);
+  // Extrusion along the split, at right angles to thumb pressure.
+  if(rad>75){
+   const side=nx<0?-1:1;
+   for(const sign of [1]){
+    const r=sign===side?131:125;
+    const x=half+nx*48-sign*ny*r,y=half+ny*48+sign*nx*r;
+    rise(x,y,sign===side?55:56,sign===side?57:64);
+    rise(x-26*nx+ny*22,y-26*ny-nx*22,52,53);
+   }
+  }
  }
 }
 function loosen(f){
- f.stage=lastStage=2;f.since=0;if(f.t<.05)crushAt(f.x,f.y,78,1);
- dent(f.x,f.y,.92);burst(f,true);effects.play('crush');
+ f.stage=lastStage=2;f.since=0;
+ if(f.t<.05)crushAt(f.x,f.y,69,1);
+ loadThumb(f,.70);burst(f,true);effects.play('crush')
 }
 function expose(f){
  f.stage=lastStage=3;f.open=true;openedShell=true;
- crushAt(f.x,f.y,93,2);
- for(const a of crumbs)if(hypot(a.x-f.x,a.y-f.y)<83)a.buried=min(.85,(a.buried||0)+.12+random()*.33);
+ crushAt(f.x,f.y,80,2);
+ for(const a of crumbs)if(hypot(a.x-f.x,a.y-f.y)<68)a.buried=min(.72,(a.buried||0)+.17);
  if(toy.fill)filling(f.x,f.y);
- rise(f.x+26,f.y-12,52,24);
- effects.play('small');
+ rise(f.x+25,f.y-12,49,31);effects.play('small')
 }
 function crack(f){
  const [u,v]=localUV(f.x,f.y),a=cells[group[floor(v)*W+floor(u)]];
- count++;
- if((a.stage===2&&a.m>.48)||travel>330){dent(f.x,f.y,.76);expose(f)}
- else if(a.stage>0)loosen(f);
+ const stage=max(a.stage,f.print.stage||0);count++;
+ if(stage>=2)expose(f);
+ else if(stage>0)loosen(f);
  else{
-  f.stage=lastStage=1;dent(f.x,f.y,.53);burst(f,false);effects.play('snap')
+  f.stage=lastStage=1;loadThumb(f,.23);burst(f,false);effects.play('snap')
  }
+ f.print.stage=f.stage
 }
 function punch(id,x,y){
  if(fingers.filter(v=>v.down).length>=4)return;
- const f={id,x,y,lx:x,ly:y,sx:x,sy:y,prevX:x,prevY:y,t:0,since:0,down:true,pressure:0,dist:0};
- fingers.push(f);crack(f);running=2.5;changed=true;
+ const f={id,x,y,lx:x,ly:y,sx:x,sy:y,prevX:x,prevY:y,t:0,since:0,down:true,force:0,dist:0,print:dent(x,y,.46)};
+ fingers.push(f);crack(f);running=1.45;changed=true;
 }
 function squeeze(f,dt){
  f.t+=dt;f.since+=dt;
  if(!f.down)return;
- running=2.5;
- const d=hypot(f.x-f.prevX,f.y-f.prevY);
- const p=clamp(f.t*2.5+f.dist*.008);
- if(f.pressure<p){
-  const add=p-f.pressure;f.pressure=p;
-  for(const a of beads){
-   const dx=a.x-f.x,dy=a.y-f.y,rr=dx*dx+dy*dy;
-   const w=exp(-rr/6800);
-   a.x+=dx*w*.18*add;a.y+=dy*w*.18*add;
-   a.damage=clamp(a.damage+add*.45*w)
-  }
-  dirty=true;
- }
- if(f.stage===1&&(f.t>.39||f.dist>35))loosen(f);
- if(f.stage===2&&f.since>.42&&f.dist>140&&fingers.length===1)expose(f);
- if(d>23){
-  const [u,v]=localUV(f.x,f.y);
-  const fresh=fracture(u,v,90,f.stage>1&&travel<510);
-  if(f.dist>105)crushAt(f.x,f.y,60,travel>450?3:1);
-  if(fresh>1)rise(f.x,f.y-28,48,22);
-  effects.play('scrape');
-  f.prevX=f.x;f.prevY=f.y
- }
+ running=1.45;
+ loadThumb(f,min(.87,.21+f.t*1.11));
+ if(f.stage===1&&f.t>.32){loosen(f);f.print.stage=2}
 }
+
 function evolve(dt){
  for(const f of fingers)squeeze(f,dt);
- if(idx===8&&fingers.length===2){
+ if(fingers.length===2){
   const [a,b]=fingers,d=hypot(a.x-b.x,a.y-b.y);
-  if(a.down&&b.down&&d<150&&!a.pair){
-   const l=anchorAt(a.x,a.y),r=anchorAt(b.x,b.y);
+  if(!a.ripped&&a.stage>=2&&b.stage>=2&&a.down&&b.down){
+   a.ripped=b.ripped=true;
+   const l=hypot(a.sx-b.sx,a.sy-b.sy)||1;
+   const ox=(a.sy-b.sy)/l,oy=(b.sx-a.sx)/l;
+   const mx=(a.sx+b.sx)/2,my=(a.sy+b.sy)/2;
+   for(const n of [-127,20,101]){
+    const x=clamp(mx+ox*n,50,430),y=clamp(my+oy*n,50,430);
+    fracture(...localUV(x,y),96,false);
+    if(n<0)fracture(clamp(mx-ox*144-oy*79,40,440),clamp(my-oy*144+ox*79,40,440),123,false);
+   }
+  }
+  if(idx===8&&a.down&&b.down&&d<164&&!a.pair){
+   const l=a,r=b;
    a.pair={l,r,d:hypot(l.x-r.x,l.y-r.y)};
    strands.push(a.pair);if(strands.length>1)strands.shift();
   }
@@ -592,12 +737,12 @@ function evolve(dt){
    if(!a.anchor){
     a.anchor=anchorAt(a.x,a.y);
     a.rx=clamp(a.x-a.anchor.x,-9,9);a.ry=clamp(a.y-a.anchor.y,-9,9);
-    a.axis=Math.atan2(a.vy,a.vx);a.peak=.84+random()*.53;a.time=0;
+    a.axis=Math.atan2(a.vy,a.vx);if(a.level===0&&a.sy<120)a.axis=-PI*.63;a.peak=.76+a.sx%29*.019;a.time=0;
    }
-   a.time+=dt;
+   if(a.time<.58)dirty=true;a.time+=dt;
    const open=1-exp(-a.time*10);
    a.tilt=a.peak*open;
-   const shift=11*open;
+   const shift=1.5*open;
    a.x=a.anchor.x+a.rx*.70+shift*cos(a.axis);
    a.y=a.anchor.y+a.ry*.70+shift*sin(a.axis);
    a.z=sin(a.tilt)*min(42,a.r*.62);
@@ -740,60 +885,6 @@ function heading(){
   if(toyOrder[i]===idx)box(x-7,hdr+22,14,7,3.5,'#359675');else disk(x,hdr+25.5,3.5,'#dcb184');
  }
 }
-const glazes=[
- ['#fff9f0','#f9d4c7','#e99986','#b4694f'],['#fff7fa','#ffcadb','#f789a8','#b14e69'],
- ['#fff2be','#eeb35c','#bf6322','#7d3415'],['#fffceb','#ffe4a1','#e4ac4a','#9b5c2a'],
- ['#ffe6a0','#ef9947','#b9481b','#7f3317'],['#eeffff','#a9ebed','#5fb8c7','#37838b'],
- ['#fff9d9','#ffd3a6','#d58f5d','#96501d'],['#fff9eb','#ffe2c6','#e6a581','#975b36']
-];
-glazes.push(['#ff99c5','#f3196c','#c40651','#7f073e']);
-function flake(a){
- const r=a.r,p=a.poly;
- c.save();c.translate(a.x,a.y-a.z*.32);
- if(!a.tile){
-  c.rotate(a.rot);path(()=>{c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);c.closePath()},glazes[idx][1],'#97481b45',.6);
-  c.restore();return
- }
- const tilt=a.tilt*(bag?.73:1),s=sin(tilt),k=max(.19,cos(tilt)),theta=a.rot-a.axis;
- const u=cos(theta),v=sin(theta),M=cos(a.axis),N=sin(a.axis);
- const X0=p.reduce((t,b)=>t+b[0],0)/p.length,Y0=p.reduce((t,b)=>t+b[1],0)/p.length;
- const pts=p.map(([x,y])=>{
-  x-=X0*.82;y-=Y0*.82;
-  const w=x*u-y*v,h=y*u+x*v;
-  const bend=w*k+s*(h*h+w*w-r*r*.26)*.0072;
-  return [M*bend-N*h,N*bend+M*h]
- });
- function shape(){
-  c.moveTo(...pts[0]);
-  for(let i=0;i<pts.length;i++){
-   const [x,y]=pts[i],[X,Y]=pts[(i+1)%pts.length];
-   const dx=X-x,dy=Y-y,d=.218*sin(i*12.1+a.sx);
-   c.quadraticCurveTo(x+dx*.5-dy*d,y+dy*.5+dx*d,X,Y)
-  }
-  c.closePath()
- }
- const depth=.8+min(r*.05,2.5)*s;
- const palette=glazes[idx];
- for(let j=1;j<=3;j++){
-  c.save();c.translate(j*(.45+s*1.1),depth+j*(.65+a.z*.15));c.scale(1+j*.026,1+j*.03);
-  path(shape,'#58211617');c.restore()
- }
- for(let j=2;j>0;j--){
-  c.save();c.translate(.28*j,j*depth*.55);path(shape,j===2?palette[3]:'#ffe6c9');c.restore()
- }
- const light=gradient(c.createLinearGradient(-r*.62-M*r*.64,-r*.62-N*r*.56,r*.54+M*r*.69,r*.58+N*r*.5),palette);
- path(shape,light,'#87093445',.6);c.clip();
- c.save();c.rotate(a.axis);c.scale(k,1);c.rotate(theta);c.translate(-X0*.82,-Y0*.82);
- c.globalAlpha*=idx===8?.11:.78;c.drawImage(raw,-a.sx,-a.sy);c.restore();
- const d=-.29+.37*sin(a.axis+1.1)*s;
- c.save();c.rotate(.53+sin(a.axis)*1.15+a.rot*.6);
- const gloss=c.createRadialGradient(-r*.24,-r*.36,0,-r*.24,-r*.36,r*.95);
- for(const [off,col] of [[0,'#ffffffdf'],[.14,'#ffffff91'],[.31,'#ffffff44'],[.67,'#ffffff12'],[1,'#ffffff00']])gloss.addColorStop(off,col);
- c.scale(1,.27+d*.19);c.fillStyle=gloss;c.fillRect(-2*r,-4*r,4*r,8*r);c.restore();
- c.translate(.4,1);path(shape,null,'#fff6dfad',1.2);
- c.restore()
-}
-
 function body(){
  if(bag)pouch(false);c.save();c.translate(200,cy);
  const m=D/384/1.28;c.scale(m,m);c.translate(-half,-half);
@@ -802,7 +893,7 @@ function body(){
  c.globalAlpha=idx===5?.86:1;
  c.drawImage(map,0,0);
  c.globalAlpha=1;
- for(const a of crumbs){if(a.buried>.72)continue;c.globalAlpha=1-((a.buried||0)**2);flake(a)}
+
  for(const {l,r,d} of strands){
   const dx=r.x-l.x,dy=r.y-l.y,len=hypot(dx,dy),pull=len-d;
   if(pull<8)continue;
@@ -893,7 +984,7 @@ function developFilm(){
 function tip(){
  if(bag)pouch(true);selector();
  const y=(cy+D/2+btnY-27)/2+2;
- let label=travel>80?'向中间揉，捏成一团':!count?'长按压裂，双指向里挤':lastStage===1?'再捏一下，压碎脆皮':lastStage===2&&toy.fill?'轻压裂口，挤出一点'+toy.fill:'拖动边缘，慢慢揉成团';
+ let label=!count?'按住两侧，压裂薄壳':lastStage===1?'继续按，薄壳会翻开':lastStage===2&&toy.fill?'轻压裂口，挤出一点'+toy.fill:'换个位置，压开下一片';
  const x=200-label.length*7.5-13;
  c.save();c.translate(x,y);c.rotate(-.35);
  path(()=>{c.moveTo(-4,8);c.lineTo(-10,0);c.quadraticCurveTo(-11,-4,-7,-3);c.lineTo(-4,-1);c.lineTo(-4,-10);c.arc(-2,-10,2,PI,T);c.lineTo(0,-3);c.lineTo(7,-1);c.quadraticCurveTo(11,0,7,9);c.closePath()},milk,'#78492e',1.55);
@@ -944,7 +1035,7 @@ function modal(){
  c.restore()
 }
 function choose(name){
- if(name==='bare'||name==='bag'){bag=name==='bag';backdrop=null;changed=true;return}
+ if(name==='bare'||name==='bag'){bag=name==='bag';dirty=true;running=1;backdrop=null;changed=true;return}
  if(name==='sound'){effects.toggle();changed=true;return}
  if(name==='book'||name==='gift'){
   effects.stop();mode=name;since=0;fingers=[];
@@ -977,17 +1068,17 @@ function touch(type,id,X,Y){
   if(type==='move'){
    const dx=u-half,dy=v-half,q=min(1,202/(hypot(dx,dy)||1));
    f.x=half+dx*q;f.y=half+dy*q;
-   dragMass(f,f.x,f.y);settle();
+   dragMass(f,f.x,f.y);;
    const partner=fingers.find(a=>a!==f&&a.down);
    if(partner){
     const gap=hypot(partner.x-f.x,partner.y-f.y);
     const old=f.duo??hypot(partner.sx-f.sx,partner.sy-f.sy);
     if(gap<old-35&&gap<220){
-     rise((f.x+partner.x)/2,(f.y+partner.y)/2-9,70,36);
+     rise((f.x+partner.x)/2,(f.y+partner.y)/2-9,61,51);
      partner.duo=f.duo=gap
     }
    }
-  }else {if(type==='end'&&hypot(u-f.x,v-f.y)<170){dragMass(f,clamp(u,37,443),clamp(v,37,443));settle()}f.down=false;}
+  }else {if(type==='end'&&hypot(u-f.x,v-f.y)<170){dragMass(f,clamp(u,37,443),clamp(v,37,443));}f.down=false;}
  }
 }
 function resize(){
