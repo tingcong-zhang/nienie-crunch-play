@@ -1318,7 +1318,8 @@ function table(){
 }
 function heading(){
  roundControl('book',45,hdr);roundControl('sound',355,hdr);
- txt('捏捏治愈屋',200,hdr,17);
+ txt('捏捏治愈屋',200,hdr-6,17);
+ txt('仅限个人游玩 · 禁止商用',200,hdr+15,11,subtle,false);
  const y=hdr+61;
  box(104,y-20,192,40,20,'#5e607416','#ffffff89',.9);
  shadowed(6,2,'#28294920',()=>box(107+Number(bag)*93,y-17,93,34,17,'#ffffff'));
