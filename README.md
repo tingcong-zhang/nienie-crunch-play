@@ -24,3 +24,7 @@
 - [随心捏](https://tingcong-zhang.github.io/nienie-crunch-play/craft/) 和 [材质工坊](https://tingcong-zhang.github.io/nienie-crunch-play/) 保留了早期玩法，各版网页都内置了可读源码和运行资源。
 
 个人在本机重新构建创作室时，保留仓库中的 `studio/index.html`，在仓库根目录运行 `node source/build.cjs`。脚本复用该网页内嵌的游戏资源，生成 `studio-local.html`，无需安装额外依赖。
+
+## 抖音小站版本
+
+- [V14 原色少珠版本归档](./douyin/v14/)：独立手机端运行资源与有效源码、版本说明。原网页版不变。

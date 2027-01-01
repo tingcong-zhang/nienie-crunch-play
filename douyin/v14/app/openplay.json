@@ -1,0 +1,14 @@
+{
+  "orientation": "portrait",
+  "feedOrientation": "portrait",
+  "customDetailEntryButton": true,
+  "assetPackages": {
+    "feed-ext": [
+      "sfx/*.mp3"
+    ],
+    "detail": [
+      "art/*.webp"
+    ]
+  },
+  "feedEnhancements": []
+}
